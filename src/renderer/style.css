@@ -1,10 +1,27 @@
 :root {
+  color-scheme: dark;
   --bg: #1e1f24;
   --panel: #26272e;
   --text: #e8e8ec;
   --dim: #9a9aa5;
   --accent: #3b82f6;
   --danger: #ef4444;
+  --border: #3a3b44;
+  --on-accent: #fff;
+}
+/* uTools ships dark by default; follow its light theme instead of staying a dark slab. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --text: #1f2328;
+    --dim: #5b6470;
+    --accent: #2563eb;
+    --danger: #dc2626;
+    --border: #d0d7de;
+    --on-accent: #fff;
+  }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -20,7 +37,7 @@ body {
 select, input, textarea, button {
   background: var(--panel);
   color: var(--text);
-  border: 1px solid #3a3b44;
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 5px 8px;
   font: inherit;
@@ -30,7 +47,7 @@ select, input, textarea, button {
 textarea { flex: 0 0 34%; resize: none; }
 .actions { display: flex; align-items: center; gap: 8px; }
 button { cursor: pointer; }
-button#translate { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button#translate { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
 .status { color: var(--dim); }
 .status.error { color: var(--danger); }
@@ -39,7 +56,7 @@ button:disabled { opacity: .5; cursor: default; }
   margin: 0;
   padding: 10px;
   background: var(--panel);
-  border: 1px solid #3a3b44;
+  border: 1px solid var(--border);
   border-radius: 6px;
   overflow: auto;
   white-space: pre-wrap;
