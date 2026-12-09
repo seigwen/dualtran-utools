@@ -4,6 +4,9 @@ Translate the text you select in any app, or type — right inside uTools —
 with **Google** or your own AI model (BYOK, 20+ providers). The interface ships
 in **38 languages** (same catalogue as the browser extension) and follows the
 system language; you can override it under *AI settings → Interface language*.
+**Open source (MPL-2.0)** — audit it, build it, or point the AI engine at any OpenAI-compatible
+endpoint: https://github.com/seigwen/dualtran-utools
+
 Powered by
 `@dualtran/core`, the engine extracted from the
 [DualTran browser extension](https://github.com/seigwen/DualTran-extension).

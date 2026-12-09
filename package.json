@@ -1,8 +1,8 @@
 {
   "name": "dualtran-utools",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
-  "description": "DualTran for uTools \u2014 translate selected text with Google or your own AI model (BYOK).",
+  "description": "DualTran for uTools \u2014 open-source (MPL-2.0) selection translation with Google or your own AI model (BYOK).",
   "scripts": {
     "sync-core": "node scripts/sync-core.mjs",
     "build": "node scripts/build-renderer.mjs && node scripts/build-i18n.mjs",

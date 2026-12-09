@@ -1,10 +1,10 @@
 {
   "$schema": "https://www.u-tools.cn/schema/plugin.json",
   "pluginName": "DualTran",
-  "description": "翻译选中文本 / Translate selected text — Google 或自有 AI 模型（BYOK，20+ providers）",
+  "description": "开源（MPL-2.0）划词翻译 / Open-source (MPL-2.0) selection translator — Google 或自有 AI 模型（BYOK，20+ providers）",
   "author": "seigwen",
   "homepage": "https://github.com/seigwen/dualtran-utools",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "logo": "assets/logo.png",
   "main": "index.app.html",
   "features": [
