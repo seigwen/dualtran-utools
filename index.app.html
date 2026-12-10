@@ -16,6 +16,9 @@
     #settings .hint { margin: 2px 0 6px; color: var(--dim); font-size: 11px; }
     #settings .catalog { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     #settings .catalog button { padding: 2px 8px; font-size: 11px; }
+    #settings .feedback { border-top: 1px solid var(--line, #3336); margin-top: 10px; padding-top: 8px; }
+    #settings .feedback-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #settings .feedback-actions button { flex: 0 1 auto; }
     .status.busy::before {
       content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px;
       border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
@@ -54,6 +57,13 @@
       <label><span data-i18n="utApiKey">API key</span> <input id="aiApiKey" type="password" placeholder="sk-..." /></label>
       <p class="hint" data-i18n="utEndpointHint">Endpoint and model can both be overridden.</p>
       <label><span data-i18n="utLanguage">Interface language</span> <select id="uiLang"></select></label>
+      <div class="feedback" id="feedback">
+        <p class="hint" data-i18n="feedbackIntro">Found a bug? Open a GitHub issue with your version and system already filled in — or email us instead.</p>
+        <div class="feedback-actions">
+          <button id="feedbackIssue" type="button" data-i18n="btnFeedback">Report a problem</button>
+          <button id="feedbackEmail" type="button">seigwen@gmail.com</button>
+        </div>
+      </div>
     </details>
   </main>
   <script src="dist/i18n.js"></script>
@@ -128,7 +138,9 @@
       aiApiKey: document.getElementById("aiApiKey"),
       catalogState: document.getElementById("catalogState"),
       refreshCatalog: document.getElementById("refreshCatalog"),
-      uiLang: document.getElementById("uiLang")
+      uiLang: document.getElementById("uiLang"),
+      feedbackIssue: document.getElementById("feedbackIssue"),
+      feedbackEmail: document.getElementById("feedbackEmail")
     };
 
     el.aiReasoning = document.getElementById("aiReasoning");
@@ -187,6 +199,51 @@
     // Right-to-left scripts get a flipped layout (flex/grid follow the direction).
     if (["ar", "fa", "he", "ug"].indexOf(i18n.code) >= 0) document.documentElement.setAttribute("dir", "rtl");
     if (window.DtI18n) window.DtI18n.apply(document, t);
+
+    // FEEDBACK-BEGIN — pure URL builders; tests/feedback.test.mjs slices this block
+    // out and evaluates it, so the gate asserts exactly the shipped code.
+    var FEEDBACK_VERSION = "0.1.7"; // must equal plugin.json version
+    var FEEDBACK_EMAIL = "seigwen@gmail.com";
+    var FEEDBACK_REPO = "seigwen/dualtran-utools";
+    var FEEDBACK_HOST = "uTools";
+
+    function feedbackDiagnostics(info) {
+      var host = info.hostVersion ? FEEDBACK_HOST + " " + info.hostVersion : FEEDBACK_HOST;
+      return [
+        "### What happened",
+        "<!-- Describe the problem here -->",
+        "",
+        "### Diagnostics",
+        "- Host: " + String(host).slice(0, 120),
+        "- DualTran: " + String(info.version || FEEDBACK_VERSION).slice(0, 40),
+        "- Platform: " + String(info.platform || "uTools (web)").slice(0, 120)
+      ].join("\n");
+    }
+
+    function feedbackIssueUrl(info) {
+      var title = "[" + FEEDBACK_HOST + "] Bug report";
+      var body = feedbackDiagnostics(info);
+      return "https://github.com/" + FEEDBACK_REPO + "/issues/new?title=" +
+        encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+    }
+
+    function feedbackMailtoUrl(info) {
+      var version = info.version || FEEDBACK_VERSION;
+      var subject = "[DualTran for " + FEEDBACK_HOST + " " + version + "] Feedback";
+      return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(feedbackDiagnostics(info));
+    }
+
+    function openFeedback(url) {
+      try {
+        if (typeof utools !== "undefined" && utools.shellOpenExternal) {
+          utools.shellOpenExternal(url);
+          return;
+        }
+      } catch (err) { /* fall through to a browser tab */ }
+      try { window.open(url, "_blank"); } catch (err) { /* nothing else to try */ }
+    }
+    // FEEDBACK-END
 
     function uiLangName(code) {
       return UI_LANG_NAMES[code] || code;
@@ -858,6 +915,19 @@
 
     loadCatalog(false);
     try { utools.setExpendHeight(620); } catch (e) {}
+
+    // Feedback (FEEDBACK SPEC 1.0.0): both destinations open only on a click.
+    var feedbackPlatform = (typeof navigator !== "undefined" && navigator.platform) || "unknown";
+    if (el.feedbackIssue) {
+      el.feedbackIssue.addEventListener("click", function () {
+        openFeedback(feedbackIssueUrl({ version: FEEDBACK_VERSION, platform: feedbackPlatform }));
+      });
+    }
+    if (el.feedbackEmail) {
+      el.feedbackEmail.addEventListener("click", function () {
+        openFeedback(feedbackMailtoUrl({ version: FEEDBACK_VERSION, platform: feedbackPlatform }));
+      });
+    }
 
     // Read-only handle for the conformance harness (tests/conformance): it must observe
     // the page's own reasoning resolution instead of re-implementing it. Nothing in the

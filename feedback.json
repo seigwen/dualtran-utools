@@ -1,0 +1,14 @@
+{
+  "spec": "1.0.0",
+  "host": "dualtran-utools",
+  "displayName": "uTools",
+  "repo": "seigwen/dualtran-utools",
+  "email": "seigwen@gmail.com",
+  "i18nKeys": [
+    "btnFeedback",
+    "feedbackIntro",
+    "feedbackOpenIssue",
+    "feedbackSendEmail"
+  ],
+  "platformLimits": []
+}
