@@ -231,6 +231,24 @@ async function buildPayload() {
     const sources = await providerSources(page);
     const sourceOf = new Map(sources.map((entry) => [entry.value, entry.source]));
 
+    // FEEDBACK SPEC 1.0.0: click the real buttons and capture what uTools would
+    // open. A dead button or a wrong destination fails the conformance run.
+    const feedbackOpened = await page.evaluate(() => {
+      const opened = [];
+      window.utools = { shellOpenExternal: (url) => opened.push(String(url)), setExpendHeight() {} };
+      document.getElementById("settings").open = true;
+      document.getElementById("feedbackIssue").click();
+      document.getElementById("feedbackEmail").click();
+      return opened;
+    });
+    if (
+      feedbackOpened.length !== 2 ||
+      !/^https:\/\/github\.com\/seigwen\/dualtran-utools\/issues\/new\?/.test(feedbackOpened[0]) ||
+      !/^mailto:seigwen@gmail\.com\?/.test(feedbackOpened[1])
+    ) {
+      throw new Error(`feedback buttons opened ${JSON.stringify(feedbackOpened)} — expected the pre-filled issue and mailto`);
+    }
+
     // ── Unconfigured: the fresh-load state, read before anything is touched ──
     const empty = await readState(page);
     const emptySplit = splitPlaceholder(empty.providerOptions);
